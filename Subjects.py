@@ -16,5 +16,8 @@ class Subjects:
         self.total_marks = int(total_marks)
         self.marks_obtained = int(marks_obtained)
 
+    def get_name(self):
+        return self.name.strip().lower()
+
     def __str__(self):
         return f"subject Name: {self.name}, Total Marks Obtained: {self.marks_obtained} and Marks obtained: {self.total_marks}"

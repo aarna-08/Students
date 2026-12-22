@@ -41,15 +41,146 @@ class StudentTest:
             self.students.append(st)
 
     def start(self):
-        try:
-            self.show_menu()
-        except InvalidInputError as iie:
-            print(f"Invalid Input: {iie}. Please re-enter the student line")
+        while True:
+            user_choice = self.show_menu()
+            if user_choice == 0:
+                print("Exiting menu...")
+                break
+            self.function_call(user_choice)
+
+    def function_call(self, user_choice):
+        if user_choice == 1:
+            self.list_students()
+        elif user_choice == 2:
+            self.show_top_scorer()
+        elif user_choice == 3:
+            self.show_max_marks_sub()
+        elif user_choice == 4:
+            self.sort_by_name()
+        elif user_choice == 5:
+            self.sort_by_grade()
+        elif user_choice == 6:
+            self.sort_by_subjects_name()
+        elif user_choice == 7:
+            self.sort_by_subjects_marks()
+        elif user_choice == 8:
+            self.sort_by_avg_marks()
+        elif user_choice == 9:
+            self.add_student()
+        else:
+            print("Invalid input. Please re-enter your choice.")
             self.show_menu()
 
+
     def show_menu(self):
-        # list of students, top scorer, max marks, sort by name, sort by marks, sort by average, add student
-        
+        # list of students, top scorer, max marks, sort by name, sort by grade,
+        # sort by marks, sort by average, add student
+        print("---Menu Instructions---")
+        print("Press 1 to show all students.")
+        print("Press 2 to show top scorer.")
+        print("Press 3 to get the maximum marks obtained in a subject.")
+        print("Press 4 to sort by name.")
+        print("Press 5 to sort by grade.")
+        print("Press 6 to sort by subject name") # issue
+        print("press 7 to sort by subject marks.") # issue
+        print("Press 8 to sort by average marks.")
+        print("Press 9 to add a student.")
+        print("Press 0 to exit menu.")
+
+        while True:
+            try:
+                user_choice = int(input("Enter your choice: "))
+                return user_choice
+            except ValueError:
+                print("Invalid input. Please re-enter your choice.")
+
+    def list_students(self):
+        if not self.students:
+            print("No student found.")
+            return
+
+        for student in self.students:
+            print(f"{student}\n")
+
+    def show_top_scorer(self):
+        if not self.students:
+            print("No student found.")
+            return
+
+        top_student = self.students[0]
+        highest_score = top_student.get_total_marks()
+
+        for student in self.students:
+            current_score = student.get_total_marks()
+            if current_score > highest_score:
+                highest_score = current_score
+                top_student = student
+
+        print(f"Top scorer: {top_student.name} (Grade {top_student.grade}) with {highest_score} marks.")
+
+    def show_max_marks_sub(self):
+        target_subject = input("Enter subject name: ").strip().lower()
+        marks = []
+
+        for student in self.students:
+            for subject in student.subjects:
+                if subject.name.lower() == target_subject:
+                    marks.append(subject.marks_obtained)
+
+        if marks:
+            print("Maximum marks: ", max(marks))
+        else:
+            print("Subject not found.")
+
+    def sort_by_name(self):
+        if not self.students:
+            print("No student found.")
+            return
+
+        self.students.sort(key = Student.get_name)
+        self.list_students()
+
+    def sort_by_grade(self):
+        if not self.students:
+            print("No student found.")
+            return
+
+        self.students.sort(key = Student.get_grade)
+        self.list_students()
+
+    def sort_by_subjects_name(self):
+        if not self.students:
+            print("No student found.")
+            return
+
+        for student in self.students:
+            student.subjects.sort(key = Subjects.get_name)
+
+        self.list_students()
+
+    def sort_by_subjects_marks(self):
+        if not self.students:
+            print("No student found.")
+            return
+
+        target_subject = input("Enter subject name: ")
+
+        self.students.sort(
+            key = lambda student: student.get_sub_marks(target_subject),
+            reverse = True
+        )
+        self.list_students()
+
+    def sort_by_avg_marks(self):
+        if not self.students:
+            print("No student found.")
+            return
+
+        self.students.sort(key = Student.get_avg_marks)
+        self.list_students()
+
+    def add_student(self):
+        self.take_input()
 
     def __str__(self):
         str = ""
