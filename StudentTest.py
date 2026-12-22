@@ -30,7 +30,7 @@ class StudentTest:
                 name = student_data[0]
                 grade = student_data[1]
 
-                if not name.replace(" ", "").isalpha() or not grade.isdigit():
+                if not name.replace(" ", "").isalpha() or not grade.replace(" ", "").isdigit():
                     raise ValueError(f"Invalid student data: {student_data}")
 
                 st = Student(name, grade)
