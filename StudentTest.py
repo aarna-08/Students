@@ -8,37 +8,49 @@ class StudentTest:
 
     def take_input(self):
         print("\n---Input Instructions---")
+        print("Enter two students' details separated by a pipe (|).")
         print("Enter all details of one student on a single line separated by a comma (,).")
         print("Separate the 3 subjects with spaces, formatted as- SubjectName:MarksObtained:TotalMarks")
         print("Example: Rahul, 10, Math:85:100 Science:90:100 etc\n")
 
-        raw_data = input(f"Enter student data: ").strip().split("|")
+        raw_input = input(f"Enter student data: ").strip()
+        if not raw_input:
+            print("Input cannot be empty.")
+            return
 
-        if len(raw_data) > self.num_students:
+        raw_data = raw_input.split("|")
+
+        if len(raw_data) > self.num_students: # len(self.students) + len(raw_data) > ____ ?
             raise InvalidInputError(f"Number of students if more than {self.num_students}")
 
         for student in raw_data:
-            student_data = student.split(",")
+            try:
+                student_data = student.split(",")
 
-            name = student_data[0]
-            grade = student_data[1]
-            st = Student(name, grade)
+                name = student_data[0]
+                grade = student_data[1]
 
-            subjects = student_data[2]
+                if not name.replace(" ", "").isalpha() or not grade.isdigit():
+                    raise ValueError(f"Invalid student data: {student_data}")
 
-            subject_list = subjects.strip().split(" ")
+                st = Student(name, grade)
+                subjects = student_data[2]
+                subject_list = subjects.strip().split(" ")
 
-            for subject in subject_list:
-                subject_parts = subject.split(":")
+                for subject in subject_list:
+                    subject_parts = subject.split(":")
 
-                subject_name = subject_parts[0]
-                marks_obtained = int(subject_parts[1])
-                total_marks = int(subject_parts[2])
+                    subject_name = subject_parts[0]
+                    marks_obtained = int(subject_parts[1])
+                    total_marks = int(subject_parts[2])
 
-                subject = Subjects(subject_name, marks_obtained, total_marks)
-                st.add_subject(subject)
+                    subject = Subjects(subject_name, marks_obtained, total_marks)
+                    st.add_subject(subject)
 
-            self.students.append(st)
+                self.students.append(st)
+
+            except (ValueError, InvalidInputError) as e:
+                print(f"Invalid student data: '{student.strip()}'.")
 
     def start(self):
         while True:
