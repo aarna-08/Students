@@ -4,6 +4,7 @@ class Student:
         self.grade = grade
         self.num_subjects = num_subjects
         self.subjects = []
+        self.student_id = 0
 
     def add_subject(self, subject):
         self.subjects.append(subject)

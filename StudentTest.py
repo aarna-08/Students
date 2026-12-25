@@ -1,56 +1,23 @@
 from Student import Student
 from Subjects import Subjects, InvalidInputError
+from DB import DB
 
 class StudentTest:
     def __init__(self, num_students = 5):
         self.num_students = num_students
-        self.students = []
+        self.db = DB()
+        self.students = self.db.get_students()
+
 
     def take_input(self):
-        print("\n---Input Instructions---")
-        print("Enter two students' details separated by a pipe (|).")
-        print("Enter all details of one student on a single line separated by a comma (,).")
-        print("Separate the 3 subjects with spaces, formatted as- SubjectName:MarksObtained:TotalMarks")
-        print("Example: Rahul, 10, Math:85:100 Science:90:100 etc\n")
 
         raw_input = input(f"Enter student data: ").strip()
         if not raw_input:
             print("Input cannot be empty.")
             return
+        else:
+            return raw_input
 
-        raw_data = raw_input.split("|")
-
-        if len(raw_data) > self.num_students: # len(self.students) + len(raw_data) > ____ ?
-            raise InvalidInputError(f"Number of students if more than {self.num_students}")
-
-        for student in raw_data:
-            try:
-                student_data = student.split(",")
-
-                name = student_data[0]
-                grade = student_data[1]
-
-                if not name.replace(" ", "").isalpha() or not grade.replace(" ", "").isdigit():
-                    raise ValueError(f"Invalid student data: {student_data}")
-
-                st = Student(name, grade)
-                subjects = student_data[2]
-                subject_list = subjects.strip().split(" ")
-
-                for subject in subject_list:
-                    subject_parts = subject.split(":")
-
-                    subject_name = subject_parts[0]
-                    marks_obtained = int(subject_parts[1])
-                    total_marks = int(subject_parts[2])
-
-                    subject = Subjects(subject_name, marks_obtained, total_marks)
-                    st.add_subject(subject)
-
-                self.students.append(st)
-
-            except (ValueError, InvalidInputError) as e:
-                print(f"Invalid student data: '{student.strip()}'.")
 
     def start(self):
         while True:
@@ -79,12 +46,16 @@ class StudentTest:
             self.sort_by_avg_marks()
         elif user_choice == 9:
             self.add_student()
+        elif user_choice == 10:
+            self.delete_student()
         else:
             print("Invalid input. Please re-enter your choice.")
             self.show_menu()
 
 
     def show_menu(self):
+        #for stu in self.students:
+         #   print(f"{stu}")
         # list of students, top scorer, max marks, sort by name, sort by grade,
         # sort by marks, sort by average, add student
         print("---Menu Instructions---")
@@ -97,6 +68,7 @@ class StudentTest:
         print("press 7 to sort by subject marks.") # issue
         print("Press 8 to sort by average marks.")
         print("Press 9 to add a student.")
+        print("Press 10 to delete student.")
         print("Press 0 to exit menu.")
 
         while True:
@@ -113,6 +85,14 @@ class StudentTest:
 
         for student in self.students:
             print(f"{student}\n")
+
+    def list_students_for_delete(self):
+        if not self.students:
+            print("No student found.")
+            return
+        print("Roll No\tName\tGrade")
+        for student in self.students:
+            print(f"{student.student_id}\t{student.name}\t{student.grade}\n")
 
     def show_top_scorer(self):
         if not self.students:
@@ -192,7 +172,83 @@ class StudentTest:
         self.list_students()
 
     def add_student(self):
-        self.take_input()
+        new_students = []
+        print("\n---Input Instructions---")
+        print("Enter two students' details separated by a pipe (|).")
+        print(
+            "Enter all details of one student on a single line separated by a comma (,)."
+        )
+        print(
+            "Separate the 3 subjects with spaces, formatted as- SubjectName:MarksObtained:TotalMarks"
+        )
+        print("Example: Rahul, 10, Math:85:100 Science:90:100 etc\n")
+
+        raw_input = self.take_input()
+        raw_data = raw_input.split("|")
+
+        if len(
+                raw_data
+        ) > self.num_students:  # len(self.students) + len(raw_data) > ____ ?
+            raise InvalidInputError(
+                f"Number of students if more than {self.num_students}"
+            )
+
+        for student in raw_data:
+            try:
+                student_data = student.split(",")
+
+                name = student_data[0]
+                grade = student_data[1]
+
+                if not name.replace(" ", "").isalpha() or not grade.replace(
+                        " ",
+                        ""
+                ).isdigit():
+                    raise ValueError(f"Invalid student data: {student_data}")
+
+                st = Student(name, grade)
+                subjects = student_data[2]
+                subject_list = subjects.strip().split(" ")
+
+                for subject in subject_list:
+                    subject_parts = subject.split(":")
+
+                    subject_name = subject_parts[0]
+                    marks_obtained = int(subject_parts[1])
+                    total_marks = int(subject_parts[2])
+
+                    subject = Subjects(subject_name, marks_obtained, total_marks)
+                    st.add_subject(subject)
+
+                new_students.append(st)
+
+            except (ValueError, InvalidInputError) as e:
+                print(f"Invalid student data: '{student.strip()}'.")
+
+        self.db.add_students(new_students)
+        self.students = self.db.get_students()
+
+    def delete_student(self):
+        self.list_students_for_delete()
+
+        try:
+            input = int(self.take_input())
+            if self.does_student_exist(input):
+                self.db.delete_student(input)
+                print(f"Student {input} deleted.")
+            else:
+                print("Student does not exists with this id")
+            self.students = self.db.get_students()
+            self.show_menu()
+
+        except BaseException as e:
+            print(f"Error while deleting student: {e}")
+
+    def does_student_exist(self, student_id):
+        for student in self.students:
+            if student.student_id == student_id:
+                return True
+        return False
 
     def __str__(self):
         str = ""
