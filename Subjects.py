@@ -1,3 +1,5 @@
+from pydantic import BaseModel
+
 class InvalidInputError(BaseException):
     def __init__(self, message):
         self.message = message
@@ -6,7 +8,7 @@ class InvalidInputError(BaseException):
     def get_message(self):
         return self.message
 
-class Subjects:
+class Subjects():
     def __init__(self, name, marks_obtained,total_marks):
         if total_marks <= 0:
             raise InvalidInputError("Total marks must be greater than 0")
@@ -15,6 +17,7 @@ class Subjects:
         self.name = name
         self.total_marks = int(total_marks)
         self.marks_obtained = int(marks_obtained)
+        super().__init__()
 
     def get_name(self):
         return self.name.strip().lower()

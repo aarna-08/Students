@@ -1,13 +1,23 @@
-class Student:
+from pydantic import BaseModel
+
+
+class Student():
     def __init__(self, name, grade, num_subjects = 3):
         self.name = name
         self.grade = grade
         self.num_subjects = num_subjects
         self.subjects = []
         self.student_id = 0
+        super().__init__()
 
     def add_subject(self, subject):
         self.subjects.append(subject)
+
+    def add_subjects(self, subjects):
+        for subject in subjects:
+            self.add_subject(subject)
+
+
 
     def get_total_marks(self):
         return sum(subject.marks_obtained for subject in self.subjects)
